@@ -1,8 +1,11 @@
 2026-12-18  Christian Mauduit <ufoot@ufoot.org>
 
+	* Version 0.3.3: toy crates pinned to godot-rust (gdext) =0.5.5, as
+	0.5.6 does not build for 32-bit targets (web, Android armv7), gdext
+	issue #1731. Image otherwise as 0.3.2.
+
 	* Version 0.3.2, still Godot 4.7.2: llvm-mingw 20261215 (LLVM 23.1.8),
-	toy crates pinned to godot-rust (gdext) =0.5.5: 0.5.6 fails on 32-bit
-	targets (web, Android armv7), gdext issue #1731. Everything else unchanged
+	toy crates on godot-rust (gdext) 0.5.6. Everything else unchanged
 	(NDK r29 as Godot 4.7, Emscripten 4.0.11 as Godot's web templates,
 	pinned wasm nightly).
 

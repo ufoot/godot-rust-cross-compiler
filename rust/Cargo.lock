@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "cctoy"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "godot",
  "withgodot",
@@ -134,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "purelib"
-version = "0.3.2"
+version = "0.3.3"
 
 [[package]]
 name = "quote"
@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "withgodot"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "godot",
  "purelib",

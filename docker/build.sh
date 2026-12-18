@@ -7,7 +7,7 @@
 
 set -e
 
-VERSION=0.3.2
+VERSION=0.3.3
 case "${1:-$(uname -m)}" in
     x86_64|amd64) ARCH=amd64 ;;
     aarch64|arm64) ARCH=arm64 ;;

@@ -25,7 +25,7 @@
 #   GRCC_ANDROID_RELEASE_KEYSTORE_PASSWORD  password of the release keystore
 # Without them, APKs use the image debug key and the AAB stays unsigned.
 
-image: ufoot/godot-rust-cross-compiler:0.3.2-amd64
+image: ufoot/godot-rust-cross-compiler:0.3.3-amd64
 
 stages:
   - lint

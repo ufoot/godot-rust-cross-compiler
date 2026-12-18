@@ -3,7 +3,7 @@ Godot Rust Cross Compiler
 
 A Docker-based cross-compilation toolchain for building [Godot 4](https://godotengine.org) games with [Rust](https://www.rust-lang.org) using [godot-rust (gdext)](https://godot-rust.github.io/).
 
-Version 0.3.2 - Godot 4 + GDExtension
+Version 0.3.3 - Godot 4 + GDExtension
 
 What is this?
 -------------
@@ -44,22 +44,22 @@ All targets are officially supported by Godot 4 export templates.
 Quick Start
 -----------
 
-The image is published per host architecture: use `:0.3.2-amd64` on x86_64
-machines and `:0.3.2-arm64` on arm64 ones (Apple Silicon, ARM Linux). Both
+The image is published per host architecture: use `:0.3.3-amd64` on x86_64
+machines and `:0.3.3-arm64` on arm64 ones (Apple Silicon, ARM Linux). Both
 provide the same targets; `grcc.mk` picks the right tag automatically.
 
 ### Building for Android (ARM64)
 
 ```sh
 cd your-rust-project
-docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 \
+docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.3-amd64 \
     cargo build --release --target aarch64-linux-android
 ```
 
 ### Building for Windows (x86_64)
 
 ```sh
-docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 \
+docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.3-amd64 \
     cargo build --release --target x86_64-pc-windows-gnullvm
 ```
 
@@ -69,7 +69,7 @@ docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 \
 docker run -v $(pwd):/build \
     -e CC=/opt/macosx-build-tools/cross-compiler/bin/aarch64-apple-darwin25.1-clang \
     -e C_INCLUDE_PATH=/opt/macosx-build-tools/cross-compiler/SDK/MacOSX26.1.sdk/usr/include \
-    ufoot/godot-rust-cross-compiler:0.3.2-amd64 \
+    ufoot/godot-rust-cross-compiler:0.3.3-amd64 \
     cargo build --release --target aarch64-apple-darwin
 ```
 
@@ -263,7 +263,7 @@ Set these in your Makefile *before* `include grcc.mk`:
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `GRCC_DOCKER_ARCH` | `arm64` on aarch64/arm64 hosts, else `amd64` | image flavor; set `amd64` on an arm64 host to force emulation |
-| `GRCC_DOCKER_VERSION` | `0.3.2` | image version |
+| `GRCC_DOCKER_VERSION` | `0.3.3` | image version |
 | `GRCC_AAB_EMULATE` | `yes` | on arm64 hosts, run the AAB export in the emulated amd64 image; `no` skips the AAB |
 | `GRCC_DOCKER_IMAGE` | `ufoot/godot-rust-cross-compiler:$(GRCC_DOCKER_VERSION)-$(GRCC_DOCKER_ARCH)` | image used for cross builds and exports |
 | `GRCC_GODOT_HEADLESS` | `godot --headless` | Godot command used for exports |
@@ -299,7 +299,7 @@ docker run \
     -v $(pwd):/build \
     -v /tmp/.cargo/git:/root/.cargo/git \
     -v /tmp/.cargo/registry:/root/.cargo/registry \
-    ufoot/godot-rust-cross-compiler:0.3.2-amd64 \
+    ufoot/godot-rust-cross-compiler:0.3.3-amd64 \
     cargo build --release --target aarch64-linux-android
 ```
 
@@ -379,7 +379,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ufoot/godot-rust-cross-compiler:0.3.2-amd64
+      image: ufoot/godot-rust-cross-compiler:0.3.3-amd64
     steps:
       - uses: actions/checkout@v4
       - run: make cross
@@ -497,7 +497,7 @@ command ends, so `make clean` works without sudo. Files left by older images (or
 by a killed container) can be fixed with:
 
 ```sh
-docker run --rm -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 true
+docker run --rm -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.3-amd64 true
 ```
 
 (use the `-arm64` tag on arm64; `true` does nothing, the entrypoint fixes ownership).
@@ -505,7 +505,7 @@ docker run --rm -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 tru
 Migration from Godot 3
 ----------------------
 
-This version (0.3.2) targets Godot 4. Key changes from the Godot 3 version:
+This version (0.3.3) targets Godot 4. Key changes from the Godot 3 version:
 
 1. **GDNative → GDExtension**: Replace `.gdnlib` files with `.gdextension`
 2. **gdnative crate → godot crate**: Update Rust dependencies
@@ -521,7 +521,7 @@ To build the image locally:
 
 ```sh
 cd docker
-./build.sh          # host architecture, tags 0.3.2-<arch> and latest-<arch>
+./build.sh          # host architecture, tags 0.3.3-<arch> and latest-<arch>
 ./build.sh amd64    # or force one (non-native goes through QEMU: very slow)
 ./push.sh           # push the tags for the host architecture
 ```
