@@ -1,3 +1,10 @@
+2026-12-18  Christian Mauduit <ufoot@ufoot.org>
+
+	* Version 0.3.2, still Godot 4.7.2: llvm-mingw 20261215 (LLVM 23.1.8),
+	toy crates on godot-rust (gdext) 0.5.6. Everything else unchanged
+	(NDK r29 as Godot 4.7, Emscripten 4.0.11 as Godot's web templates,
+	pinned wasm nightly).
+
 2026-09-13  Christian Mauduit <ufoot@ufoot.org>
 
 	* Version 0.3.1, Godot 4.7.2, pinned image tag in grcc.mk

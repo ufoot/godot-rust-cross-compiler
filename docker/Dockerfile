@@ -17,7 +17,7 @@
 FROM ubuntu:resolute AS base
 
 LABEL maintainer="Christian Mauduit <ufoot@ufoot.org>"
-ENV GRCC_VERSION=0.3.1
+ENV GRCC_VERSION=0.3.2
 LABEL package="godot-rust-cross-compiler" version="$GRCC_VERSION" description="An image to cross-compile to Windows, Android, Mac OS X, Linux and Web your godot-rust based libraries for Godot 4."
 
 RUN apt-get update
@@ -151,7 +151,7 @@ RUN NDK_HOST=$(if [ "$TARGETARCH" = "arm64" ]; then echo "linux-aarch64"; else e
 FROM rust AS windows-cross
 
 ARG TARGETARCH
-ARG LLVM_MINGW_VERSION=20260908
+ARG LLVM_MINGW_VERSION=20261215
 RUN LLVM_HOST_ARCH=$(if [ "$TARGETARCH" = "arm64" ]; then echo "aarch64"; else echo "x86_64"; fi) && \
     LLVM_MINGW_URL="https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_VERSION/llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$LLVM_HOST_ARCH.tar.xz" && \
     wget -nc -nv $LLVM_MINGW_URL -O /tmp/llvm-mingw.tar.xz && \
@@ -332,10 +332,10 @@ CMD ["bash"]
 WORKDIR /build
 
 # Example usage:
-# docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.1-amd64 cargo build --release --target aarch64-linux-android
-# docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.1-amd64 cargo +nightly-2026-06-01 build -Zbuild-std --release --target wasm32-unknown-emscripten
+# docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 cargo build --release --target aarch64-linux-android
+# docker run -v $(pwd):/build ufoot/godot-rust-cross-compiler:0.3.2-amd64 cargo +nightly-2026-06-01 build -Zbuild-std --release --target wasm32-unknown-emscripten
 #
 # Using a cache:
 # install -d /tmp/.cargo/git
 # install -d /tmp/.cargo/registry
-# docker run -v $(pwd):/build -v /tmp/.cargo/git:/root/.cargo/git -v /tmp/.cargo/registry:/root/.cargo/registry ufoot/godot-rust-cross-compiler:0.3.1-amd64 cargo build --release --target aarch64-linux-android
+# docker run -v $(pwd):/build -v /tmp/.cargo/git:/root/.cargo/git -v /tmp/.cargo/registry:/root/.cargo/registry ufoot/godot-rust-cross-compiler:0.3.2-amd64 cargo build --release --target aarch64-linux-android

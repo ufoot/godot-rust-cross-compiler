@@ -11,7 +11,7 @@
 # More info on:
 # https://github.com/ufoot/godot-rust-cross-compiler
 #
-# Updated for Godot 4 and GDExtension (grcc 0.3.1)
+# Updated for Godot 4 and GDExtension (grcc 0.3.2)
 #
 # Most settings below use ?= so a project Makefile can override them before
 # the include, e.g. GRCC_DOCKER_IMAGE, GRCC_GODOT_HEADLESS, GRCC_EXPORT_PRESET_*.
@@ -148,7 +148,7 @@ GRCC_DOCKER_ARCH?=arm64
 else
 GRCC_DOCKER_ARCH?=amd64
 endif
-GRCC_DOCKER_VERSION?=0.3.1
+GRCC_DOCKER_VERSION?=0.3.2
 GRCC_DOCKER_IMAGE?=ufoot/godot-rust-cross-compiler:$(GRCC_DOCKER_VERSION)-$(GRCC_DOCKER_ARCH)
 
 # Android signing keys live in the project, outside export/ (removed by

@@ -1,13 +1,13 @@
 [package]
 name = "cctoy"
-version = "0.3.1"
+version = "0.3.2"
 authors = ["Christian Mauduit (ufoot) <ufoot@ufoot.org>"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-godot = { version = "0.5.5", features = ["experimental-wasm"] }
+godot = { version = "0.5.6", features = ["experimental-wasm"] }
 withgodot = { path = "../withgodot" }
 
 [features]
