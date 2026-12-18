@@ -358,7 +358,7 @@ Web builds follow the [godot-rust web export guide](https://godot-rust.github.io
   not imply it), and your GDExtension crate must declare `nothreads`:
   ```toml
   [dependencies]
-  godot = { version = "0.5.6", features = ["experimental-wasm"] }
+  godot = { version = "=0.5.5", features = ["experimental-wasm"] }
 
   [features]
   nothreads = ["godot/experimental-wasm-nothreads"]

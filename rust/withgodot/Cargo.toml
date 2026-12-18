@@ -7,7 +7,9 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-godot = { version = "0.5.6", features = ["experimental-wasm"] }
+# =0.5.5: 0.5.6 does not build for 32-bit targets (web, Android armv7),
+# https://github.com/godot-rust/gdext/issues/1731 ; lift with the next release.
+godot = { version = "=0.5.5", features = ["experimental-wasm"] }
 purelib = { path = "../purelib" }
 
 [features]
