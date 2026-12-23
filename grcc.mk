@@ -23,6 +23,7 @@
 # .gitlab/ci/grcc.yml.
 
 .PHONY: grcc-all
+.PHONY: grcc-clean-native
 .PHONY: grcc-test
 .PHONY: grcc-build
 .PHONY: grcc-lint
@@ -267,6 +268,12 @@ endif
 
 GRCC_NATIVE_DEBUG_WINDOWS_SRC=./rust/target/debug/$(GRCC_GODOT_RUST_LIB_NAME).dll
 GRCC_NATIVE_DEBUG_MACOSX_SRC=./rust/target/debug/lib$(GRCC_GODOT_RUST_LIB_NAME).dylib
+# Copy a library into a gdnative folder: the old file is removed first, so
+# the copy is a new file. On macOS, overwriting a signed dylib in place
+# (plain cp) keeps the kernel's cached signature of the old one: the next
+# dlopen is killed with "Code Signature Invalid". $(1) source, $(2) folder
+# (ending with /), $(3) optional file name (default: the source's).
+grcc_copy_lib=install -d $(2) && rm -f $(2)$(or $(3),$(notdir $(1))) && cp $(1) $(2)$(3)
 GRCC_NATIVE_DEBUG_LINUX_SRC=./rust/target/debug/lib$(GRCC_GODOT_RUST_LIB_NAME).so
 
 GRCC_GODOT_GDNATIVE_DIR=./godot/gdnative
@@ -398,9 +405,13 @@ grcc-clean: grcc-clean-prepare
 grcc-doc:
 	cd rust && cargo doc --workspace --offline
 
-grcc-clean-prepare:
-	rm -rf $(GRCC_GODOT_GDNATIVE_DIR)
+grcc-clean-prepare: grcc-clean-native
 	cd rust && (cargo clean || rm -rf ./target || sudo rm -rf ./target)
+
+# Only the libraries copied for Godot (gdnative), not the cargo cache: quick
+# to rebuild with "make native".
+grcc-clean-native:
+	rm -rf $(GRCC_GODOT_GDNATIVE_DIR)
 
 
 grcc-lib-windows: grcc-lib-windows-x64 grcc-lib-windows-arm64
@@ -466,7 +477,7 @@ else
 endif
 
 grcc-lib-macosx-universal: grcc-lib-macosx-x64 grcc-lib-macosx-arm64
-	install -d $(GRCC_MACOSX_UNIVERSAL_DST)
+	install -d $(GRCC_MACOSX_UNIVERSAL_DST) && rm -f $(GRCC_MACOSX_UNIVERSAL_LIB)
 ifeq (yes,$(GRCC_USE_DOCKER))
 	$(GRCC_INVOKE_DOCKER_GODOT_EXPORT) $(GRCC_MACOSX_LIPO) -create $(GRCC_MACOSX_X64_SRC) $(GRCC_MACOSX_ARM64_SRC) -output $(GRCC_MACOSX_UNIVERSAL_LIB)
 else
@@ -506,65 +517,65 @@ else
 endif
 
 grcc-copy-local:
-	if (uname -a | grep -i windows) ; then install -d $(GRCC_WINDOWS_X64_DST) && cp $(GRCC_NATIVE_DEBUG_WINDOWS_SRC) $(GRCC_WINDOWS_X64_DST) ; fi
+	if (uname -a | grep -i windows) ; then $(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_WINDOWS_SRC),$(GRCC_WINDOWS_X64_DST)) ; fi
 	if (uname -a | grep -i darwin) ; then \
 		if (uname -m | grep -i arm64) ; then \
-			install -d $(GRCC_MACOSX_ARM64_DST) && cp $(GRCC_NATIVE_DEBUG_MACOSX_SRC) $(GRCC_MACOSX_ARM64_DST) ; \
+			$(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_MACOSX_SRC),$(GRCC_MACOSX_ARM64_DST)) ; \
 		else \
-			install -d $(GRCC_MACOSX_X64_DST) && cp $(GRCC_NATIVE_DEBUG_MACOSX_SRC) $(GRCC_MACOSX_X64_DST) ; \
+			$(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_MACOSX_SRC),$(GRCC_MACOSX_X64_DST)) ; \
 		fi ; \
-		install -d $(GRCC_MACOSX_UNIVERSAL_DST) && cp $(GRCC_NATIVE_DEBUG_MACOSX_SRC) $(GRCC_MACOSX_UNIVERSAL_DST) ; \
+		$(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_MACOSX_SRC),$(GRCC_MACOSX_UNIVERSAL_DST)) ; \
 	fi
 	if (uname -a | grep -i linux) ; then \
 		if (uname -m | grep -iE 'aarch64|arm64') ; then \
-			install -d $(GRCC_LINUX_ARM64_DST) && cp $(GRCC_NATIVE_DEBUG_LINUX_SRC) $(GRCC_LINUX_ARM64_DST) ; \
+			$(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_LINUX_SRC),$(GRCC_LINUX_ARM64_DST)) ; \
 		else \
-			install -d $(GRCC_LINUX_X64_DST) && cp $(GRCC_NATIVE_DEBUG_LINUX_SRC) $(GRCC_LINUX_X64_DST) ; \
+			$(call grcc_copy_lib,$(GRCC_NATIVE_DEBUG_LINUX_SRC),$(GRCC_LINUX_X64_DST)) ; \
 		fi \
 	fi
 
 grcc-copy-if-exists:
-	if test -f $(GRCC_WINDOWS_X64_SRC) ; then install -d $(GRCC_WINDOWS_X64_DST) && cp $(GRCC_WINDOWS_X64_SRC) $(GRCC_WINDOWS_X64_DST) ; fi
-	if test -f $(GRCC_WINDOWS_ARM64_SRC) ; then install -d $(GRCC_WINDOWS_ARM64_DST) && cp $(GRCC_WINDOWS_ARM64_SRC) $(GRCC_WINDOWS_ARM64_DST) ; fi
-	if test -f $(GRCC_ANDROID_ARM64_SRC) ; then install -d $(GRCC_ANDROID_ARM64_DST) && cp $(GRCC_ANDROID_ARM64_SRC) $(GRCC_ANDROID_ARM64_DST) ; fi
-	if test -f $(GRCC_ANDROID_ARM32_SRC) ; then install -d $(GRCC_ANDROID_ARM32_DST) && cp $(GRCC_ANDROID_ARM32_SRC) $(GRCC_ANDROID_ARM32_DST) ; fi
-	if test -f $(GRCC_ANDROID_X64_SRC) ; then install -d $(GRCC_ANDROID_X64_DST) && cp $(GRCC_ANDROID_X64_SRC) $(GRCC_ANDROID_X64_DST) ; fi
-	if test -f $(GRCC_ANDROID_X32_SRC) ; then install -d $(GRCC_ANDROID_X32_DST) && cp $(GRCC_ANDROID_X32_SRC) $(GRCC_ANDROID_X32_DST) ; fi
-	if test -f $(GRCC_MACOSX_X64_SRC) ; then install -d $(GRCC_MACOSX_X64_DST) && cp $(GRCC_MACOSX_X64_SRC) $(GRCC_MACOSX_X64_DST) ; fi
-	if test -f $(GRCC_MACOSX_ARM64_SRC) ; then install -d $(GRCC_MACOSX_ARM64_DST) && cp $(GRCC_MACOSX_ARM64_SRC) $(GRCC_MACOSX_ARM64_DST) ; fi
+	if test -f $(GRCC_WINDOWS_X64_SRC) ; then $(call grcc_copy_lib,$(GRCC_WINDOWS_X64_SRC),$(GRCC_WINDOWS_X64_DST)) ; fi
+	if test -f $(GRCC_WINDOWS_ARM64_SRC) ; then $(call grcc_copy_lib,$(GRCC_WINDOWS_ARM64_SRC),$(GRCC_WINDOWS_ARM64_DST)) ; fi
+	if test -f $(GRCC_ANDROID_ARM64_SRC) ; then $(call grcc_copy_lib,$(GRCC_ANDROID_ARM64_SRC),$(GRCC_ANDROID_ARM64_DST)) ; fi
+	if test -f $(GRCC_ANDROID_ARM32_SRC) ; then $(call grcc_copy_lib,$(GRCC_ANDROID_ARM32_SRC),$(GRCC_ANDROID_ARM32_DST)) ; fi
+	if test -f $(GRCC_ANDROID_X64_SRC) ; then $(call grcc_copy_lib,$(GRCC_ANDROID_X64_SRC),$(GRCC_ANDROID_X64_DST)) ; fi
+	if test -f $(GRCC_ANDROID_X32_SRC) ; then $(call grcc_copy_lib,$(GRCC_ANDROID_X32_SRC),$(GRCC_ANDROID_X32_DST)) ; fi
+	if test -f $(GRCC_MACOSX_X64_SRC) ; then $(call grcc_copy_lib,$(GRCC_MACOSX_X64_SRC),$(GRCC_MACOSX_X64_DST)) ; fi
+	if test -f $(GRCC_MACOSX_ARM64_SRC) ; then $(call grcc_copy_lib,$(GRCC_MACOSX_ARM64_SRC),$(GRCC_MACOSX_ARM64_DST)) ; fi
 	if test -f $(GRCC_MACOSX_X64_SRC) && test -f $(GRCC_MACOSX_ARM64_SRC) ; then $(MAKE) grcc-lib-macosx-universal ; fi
-	if test -f $(GRCC_LINUX_X64_SRC) ; then install -d $(GRCC_LINUX_X64_DST) && cp $(GRCC_LINUX_X64_SRC) $(GRCC_LINUX_X64_DST) ; fi
-	if test -f $(GRCC_LINUX_ARM64_SRC) ; then install -d $(GRCC_LINUX_ARM64_DST) && cp $(GRCC_LINUX_ARM64_SRC) $(GRCC_LINUX_ARM64_DST) ; fi
-	if test -f $(GRCC_WASM_THREADS_SRC) ; then install -d $(GRCC_WASM_DST) && cp $(GRCC_WASM_THREADS_SRC) $(GRCC_WASM_DST)$(GRCC_GODOT_RUST_LIB_NAME).threads.wasm ; fi
-	if test -f $(GRCC_WASM_NOTHREADS_SRC) ; then install -d $(GRCC_WASM_DST) && cp $(GRCC_WASM_NOTHREADS_SRC) $(GRCC_WASM_DST)$(GRCC_GODOT_RUST_LIB_NAME).wasm ; fi
+	if test -f $(GRCC_LINUX_X64_SRC) ; then $(call grcc_copy_lib,$(GRCC_LINUX_X64_SRC),$(GRCC_LINUX_X64_DST)) ; fi
+	if test -f $(GRCC_LINUX_ARM64_SRC) ; then $(call grcc_copy_lib,$(GRCC_LINUX_ARM64_SRC),$(GRCC_LINUX_ARM64_DST)) ; fi
+	if test -f $(GRCC_WASM_THREADS_SRC) ; then $(call grcc_copy_lib,$(GRCC_WASM_THREADS_SRC),$(GRCC_WASM_DST),$(GRCC_GODOT_RUST_LIB_NAME).threads.wasm) ; fi
+	if test -f $(GRCC_WASM_NOTHREADS_SRC) ; then $(call grcc_copy_lib,$(GRCC_WASM_NOTHREADS_SRC),$(GRCC_WASM_DST),$(GRCC_GODOT_RUST_LIB_NAME).wasm) ; fi
 
 grcc-copy-all: grcc-copy-windows grcc-copy-android grcc-copy-macosx grcc-copy-linux grcc-copy-wasm
 
 grcc-copy-windows: grcc-copy-windows-x64 grcc-copy-windows-arm64
 
 grcc-copy-windows-x64: grcc-lib-windows-x64
-	install -d $(GRCC_WINDOWS_X64_DST) && cp $(GRCC_WINDOWS_X64_SRC) $(GRCC_WINDOWS_X64_DST)
+	$(call grcc_copy_lib,$(GRCC_WINDOWS_X64_SRC),$(GRCC_WINDOWS_X64_DST))
 
 grcc-copy-windows-arm64: grcc-lib-windows-arm64
-	install -d $(GRCC_WINDOWS_ARM64_DST) && cp $(GRCC_WINDOWS_ARM64_SRC) $(GRCC_WINDOWS_ARM64_DST)
+	$(call grcc_copy_lib,$(GRCC_WINDOWS_ARM64_SRC),$(GRCC_WINDOWS_ARM64_DST))
 
 grcc-copy-android: grcc-lib-android-arm64 grcc-lib-android-arm32 grcc-lib-android-x64 grcc-lib-android-x32
-	install -d $(GRCC_ANDROID_ARM64_DST) && cp $(GRCC_ANDROID_ARM64_SRC) $(GRCC_ANDROID_ARM64_DST)
-	install -d $(GRCC_ANDROID_ARM32_DST) && cp $(GRCC_ANDROID_ARM32_SRC) $(GRCC_ANDROID_ARM32_DST)
-	install -d $(GRCC_ANDROID_X64_DST) && cp $(GRCC_ANDROID_X64_SRC) $(GRCC_ANDROID_X64_DST)
-	install -d $(GRCC_ANDROID_X32_DST) && cp $(GRCC_ANDROID_X32_SRC) $(GRCC_ANDROID_X32_DST)
+	$(call grcc_copy_lib,$(GRCC_ANDROID_ARM64_SRC),$(GRCC_ANDROID_ARM64_DST))
+	$(call grcc_copy_lib,$(GRCC_ANDROID_ARM32_SRC),$(GRCC_ANDROID_ARM32_DST))
+	$(call grcc_copy_lib,$(GRCC_ANDROID_X64_SRC),$(GRCC_ANDROID_X64_DST))
+	$(call grcc_copy_lib,$(GRCC_ANDROID_X32_SRC),$(GRCC_ANDROID_X32_DST))
 
 grcc-copy-macosx: grcc-lib-macosx-x64 grcc-lib-macosx-arm64 grcc-lib-macosx-universal
-	install -d $(GRCC_MACOSX_X64_DST) && cp $(GRCC_MACOSX_X64_SRC) $(GRCC_MACOSX_X64_DST)
-	install -d $(GRCC_MACOSX_ARM64_DST) && cp $(GRCC_MACOSX_ARM64_SRC) $(GRCC_MACOSX_ARM64_DST)
+	$(call grcc_copy_lib,$(GRCC_MACOSX_X64_SRC),$(GRCC_MACOSX_X64_DST))
+	$(call grcc_copy_lib,$(GRCC_MACOSX_ARM64_SRC),$(GRCC_MACOSX_ARM64_DST))
 
 grcc-copy-linux: grcc-copy-linux-x64 grcc-copy-linux-arm64
 
 grcc-copy-linux-x64: grcc-lib-linux-x64
-	install -d $(GRCC_LINUX_X64_DST) && cp $(GRCC_LINUX_X64_SRC) $(GRCC_LINUX_X64_DST)
+	$(call grcc_copy_lib,$(GRCC_LINUX_X64_SRC),$(GRCC_LINUX_X64_DST))
 
 grcc-copy-linux-arm64: grcc-lib-linux-arm64
-	install -d $(GRCC_LINUX_ARM64_DST) && cp $(GRCC_LINUX_ARM64_SRC) $(GRCC_LINUX_ARM64_DST)
+	$(call grcc_copy_lib,$(GRCC_LINUX_ARM64_SRC),$(GRCC_LINUX_ARM64_DST))
 
 grcc-copy-wasm: grcc-lib-wasm
 	install -d $(GRCC_WASM_DST)
@@ -834,7 +845,7 @@ grcc-sync-check:
 # GRCC_ALIASES=yes (set before the include) defines the usual short names, so a
 # project Makefile does not need to list them. Leave unset if they clash.
 ifeq (yes,$(GRCC_ALIASES))
-.PHONY: all native cross export clean doc test build debug release
+.PHONY: all native cross export clean clean-native doc test build debug release
 .PHONY: lint lint-rust format format-rust format-check-rust setup-godot lint-godot format-godot
 .PHONY: windows linux macosx android aab web source installer dmg sync sync-check
 
@@ -843,6 +854,7 @@ native: grcc-native
 cross: grcc-cross
 export: grcc-export
 clean: grcc-clean
+clean-native: grcc-clean-native
 doc: grcc-doc
 test: grcc-test
 build: grcc-build

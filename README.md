@@ -243,6 +243,7 @@ if they clash with your own targets and use the `grcc-*` names).
 | `make windows` / `linux` / `macosx` / `android` / `web` / `source` / `installer` / `dmg` | `grcc-pkg-*`, … | one platform |
 | `make sync` / `sync-check` | `grcc-sync` / `grcc-sync-check` | update / compare `grcc.mk` and `.gitlab/ci/grcc.yml` from `GRCC_UPSTREAM_DIR` |
 | `make clean` | `grcc-clean` | Clean all build artifacts |
+| `make clean-native` | `grcc-clean-native` | Remove only the libraries copied for Godot (`godot/gdnative`), keeping the cargo cache |
 
 ### Individual Platform Targets
 

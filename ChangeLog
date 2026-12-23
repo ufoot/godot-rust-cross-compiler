@@ -1,3 +1,12 @@
+2026-12-23  Christian Mauduit <ufoot@ufoot.org>
+
+	* Unreleased: every library copied into godot/gdnative is removed
+	before the copy (grcc_copy_lib), the lipo output too. On macOS a plain
+	cp over a signed dylib kept the kernel's cached signature of the old
+	file: Godot was killed at dlopen ("Code Signature Invalid") after a
+	"make native". New "make clean-native" (grcc-clean-native): removes
+	godot/gdnative only, no cargo clean; "make clean" uses it.
+
 2026-12-18  Christian Mauduit <ufoot@ufoot.org>
 
 	* Version 0.3.3: toy crates pinned to godot-rust (gdext) =0.5.5, as
